@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useScrollDirection } from "../../hooks/useScrollDirection";
 import { NAV_SECTIONS } from "../../content/site";
 import { ButtonLink } from "../ui/Button";
@@ -8,6 +8,7 @@ import { Container } from "../ui/Container";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const isVisible = useScrollDirection();
 
   // Keep header visible whenever the mobile menu is open
@@ -15,6 +16,12 @@ export function Navbar() {
 
   return (
     <header
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
       className={`sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur transition-transform duration-300 ease-in-out ${
         isHeaderVisible ? "translate-y-0" : "-translate-y-full"
       }`}
@@ -52,6 +59,8 @@ export function Navbar() {
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
+            ref={toggle}
+            aria-controls={open ? "mobile-navigation" : undefined}
             aria-label="Toggle navigation"
             className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-paper-2 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-saffron lg:hidden"
           >
@@ -61,7 +70,7 @@ export function Navbar() {
       </Container>
 
       {open ? (
-        <div className="border-t border-line bg-paper lg:hidden">
+        <nav id="mobile-navigation" aria-label="Mobile" className="border-t border-line bg-paper lg:hidden">
           <Container className="flex flex-col gap-1.5 py-4">
             {NAV_SECTIONS.map(({ label, href }) => (
               <a
@@ -82,7 +91,7 @@ export function Navbar() {
               <ArrowIcon className="transition-transform duration-300 group-hover:translate-x-1" />
             </ButtonLink>
           </Container>
-        </div>
+        </nav>
       ) : null}
     </header>
   );
